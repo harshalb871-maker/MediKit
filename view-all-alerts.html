@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - View All Alerts</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body { 
+            margin: 0; 
+            background: linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e,#0f3460,#533483); 
+            color: #e0e0e0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 18px; 
+        }
+        .brand i { 
+            color: #00ffff; 
+            text-shadow: 0 0 14px #00ffff; 
+        }
+        h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            color: #00ffff; 
+            text-shadow: 0 0 10px #00ffff; 
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+        }
+        .filters {
+            background: rgba(20,20,35,0.9);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .filters h3 {
+            margin: 0 0 15px 0;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group label {
+            color: #e0e0e0;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .filter-group select, .filter-group input {
+            padding: 8px;
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 6px;
+            background: rgba(0,0,0,0.5);
+            color: #e0e0e0;
+            font-size: 0.9rem;
+        }
+        .filter-group select:focus, .filter-group input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+        }
+        .alerts-container {
+            margin: 20px 0;
+        }
+        .alert-item {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        .alert-item:hover {
+            transform: translateY(-2px);
+        }
+        .alert-icon {
+            font-size: 2rem;
+            width: 60px;
+            text-align: center;
+        }
+        .alert-icon.warning { color: #ff4444; }
+        .alert-icon.clock { color: #ffaa00; }
+        .alert-icon.calendar { color: #0088ff; }
+        .alert-icon.info { color: #00ffff; }
+        .alert-icon.success { color: #00ff88; }
+        .alert-content {
+            flex: 1;
+        }
+        .alert-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .alert-details {
+            color: #666;
+            margin-bottom: 6px;
+        }
+        .alert-time {
+            color: #999;
+            font-size: 0.9rem;
+        }
+        .alert-priority {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .priority-low { background: #e8f5e8; color: #2d5a2d; }
+        .priority-medium { background: #fff3cd; color: #856404; }
+        .priority-high { background: #f8d7da; color: #721c24; }
+        .priority-urgent { background: #f5c6cb; color: #721c24; }
+        .alert-actions {
+            display: flex;
+            gap: 8px;
+            flex-direction: column;
+        }
+        .btn {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(0,255,255,0.3);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { 
+            box-shadow: 0 0 26px rgba(0,255,255,0.5);
+            text-decoration: none;
+            color: white;
+        }
+        .btn-secondary { 
+            background: linear-gradient(45deg,#ff0066,#ff6600); 
+            box-shadow: 0 0 18px rgba(255,0,102,0.3); 
+        }
+        .btn-success {
+            background: linear-gradient(45deg,#00ff88,#00cc66);
+            box-shadow: 0 0 18px rgba(0,255,136,0.3);
+        }
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+        .no-alerts {
+            text-align: center;
+            padding: 40px;
+            color: #b8b8b8;
+            font-style: italic;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: rgba(20,20,35,0.9);
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #b8b8b8;
+            font-size: 0.9rem;
+        }
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .actions .btn {
+            margin: 0 10px;
+            padding: 12px 20px;
+            font-size: 1rem;
+        }
+        @media (max-width: 600px) {
+            .alert-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 12px;
+            }
+            .alert-actions {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="container">
+        <a href="health-alerts.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Alerts
+        </a>
+
+        <div class="brand">
+            <i class="fas fa-list"></i>
+            <h1>View All Alerts</h1>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalAlerts">0</div>
+                <div class="stat-label">Total Alerts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeAlerts">0</div>
+                <div class="stat-label">Active</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="urgentAlerts">0</div>
+                <div class="stat-label">Urgent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedAlerts">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <h3><i class="fas fa-filter"></i> Filter Alerts</h3>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Alert Type:</label>
+                    <select id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="medication">Medication</option>
+                        <option value="appointment">Appointment</option>
+                        <option value="test">Medical Test</option>
+                        <option value="exercise">Exercise</option>
+                        <option value="diet">Diet</option>
+                        <option value="checkup">Health Checkup</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Priority:</label>
+                    <select id="priorityFilter">
+                        <option value="">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="completed">Completed</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date Range:</label>
+                    <input type="date" id="dateFilter">
+                </div>
+            </div>
+        </div>
+
+        <div class="alerts-container" id="alertsContainer">
+            <!-- Alerts will be populated by JavaScript -->
+        </div>
+
+        <div class="actions">
+            <a href="add-reminder.html" class="btn">
+                <i class="fas fa-plus"></i> Add New Reminder
+            </a>
+            <a href="health-alerts.html" class="btn btn-secondary">
+                <i class="fas fa-bell"></i> Back to Alerts
+            </a>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="medico.html" class="btn btn-secondary">Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Sample alerts data (in a real app, this would come from a database)
+        const sampleAlerts = [
+            {
+                id: 1,
+                type: 'medication',
+                title: 'Metformin 500mg',
+                details: 'Take with breakfast',
+                time: 'Due in 30 minutes',
+                priority: 'high',
+                status: 'active',
+                icon: 'clock'
+            },
+            {
+                id: 2,
+                type: 'appointment',
+                title: 'Dr. Patel - Diabetes Checkup',
+                details: 'Tomorrow at 10:00 AM',
+                time: 'Tomorrow at 10:00 AM',
+                priority: 'medium',
+                status: 'active',
+                icon: 'calendar'
+            },
+            {
+                id: 3,
+                type: 'test',
+                title: 'Blood Sugar Test',
+                details: 'Fasting blood glucose',
+                time: 'Next Monday 8:00 AM',
+                priority: 'medium',
+                status: 'active',
+                icon: 'info'
+            },
+            {
+                id: 4,
+                type: 'exercise',
+                title: 'Daily Walk',
+                details: '30 minutes moderate pace',
+                time: 'Every day at 6:00 PM',
+                priority: 'low',
+                status: 'active',
+                icon: 'success'
+            },
+            {
+                id: 5,
+                type: 'diet',
+                title: 'Low Carb Meal',
+                details: 'Avoid high glycemic foods',
+                time: 'Every meal',
+                priority: 'medium',
+                status: 'active',
+                icon: 'info'
+            },
+            {
+                id: 6,
+                type: 'checkup',
+                title: 'Annual Physical',
+                details: 'Complete health assessment',
+                time: 'Next month',
+                priority: 'low',
+                status: 'active',
+                icon: 'info'
+            }
+        ];
+
+        let currentAlerts = [...sampleAlerts];
+
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            
+            if (currentAlerts.length === 0) {
+                container.innerHTML = '<div class="no-alerts">No alerts found matching your filters.</div>';
+                return;
+            }
+
+            const alertsHTML = currentAlerts.map(alert => {
+                const priorityClass = `priority-${alert.priority}`;
+                const iconClass = `alert-icon ${alert.icon}`;
+                
+                return `
+                    <div class="alert-item">
+                        <div class="${iconClass}">
+                            <i class="fas fa-${getIconForType(alert.type)}"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-title">${alert.title}</div>
+                            <div class="alert-details">${alert.details}</div>
+                            <div class="alert-time">${alert.time}</div>
+                        </div>
+                        <div class="alert-priority ${priorityClass}">${alert.priority}</div>
+                        <div class="alert-actions">
+                            ${getActionButtons(alert)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = alertsHTML;
+        }
+
+        function getIconForType(type) {
+            const iconMap = {
+                'medication': 'pills',
+                'appointment': 'calendar-check',
+                'test': 'flask',
+                'exercise': 'dumbbell',
+                'diet': 'apple-alt',
+                'checkup': 'stethoscope',
+                'custom': 'bell'
+            };
+            return iconMap[type] || 'bell';
+        }
+
+        function getActionButtons(alert) {
+            switch(alert.type) {
+                case 'medication':
+                    return `<a href="medication-taken.html" class="btn btn-success btn-small">Mark Taken</a>`;
+                case 'appointment':
+                    return `<a href="appointment-reschedule.html" class="btn btn-secondary btn-small">Reschedule</a>`;
+                case 'test':
+                    return `<a href="blood-sugar-details.html" class="btn btn-small">View Details</a>`;
+                default:
+                    return `<a href="add-reminder.html" class="btn btn-small">Edit</a>`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalAlerts').textContent = currentAlerts.length;
+            document.getElementById('activeAlerts').textContent = currentAlerts.filter(a => a.status === 'active').length;
+            document.getElementById('urgentAlerts').textContent = currentAlerts.filter(a => a.priority === 'urgent').length;
+            document.getElementById('completedAlerts').textContent = currentAlerts.filter(a => a.status === 'completed').length;
+        }
+
+        function applyFilters() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const priorityFilter = document.getElementById('priorityFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            currentAlerts = sampleAlerts.filter(alert => {
+                if (typeFilter && alert.type !== typeFilter) return false;
+                if (priorityFilter && alert.priority !== priorityFilter) return false;
+                if (statusFilter && alert.status !== statusFilter) return false;
+                return true;
+            });
+
+            renderAlerts();
+            updateStats();
+        }
+
+        // Add event listeners for filters
+        document.getElementById('typeFilter').addEventListener('change', applyFilters);
+        document.getElementById('priorityFilter').addEventListener('change', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+        document.getElementById('dateFilter').addEventListener('change', applyFilters);
+
+        // Initialize
+        renderAlerts();
+        updateStats();
+    </script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Sugar Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        header h1 {
+            color: #1a75bc;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .current-reading {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        
+        .reading-title {
+            color: #1a75bc;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .reading-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #e63946;
+            margin: 15px 0;
+        }
+        
+        .reading-status {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #ffe6e6;
+            color: #e63946;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .reading-time {
+            color: #777;
+            font-size: 1rem;
+            margin-bottom: 25px;
+        }
+        
+        .reading-history {
+            margin-top: 25px;
+        }
+        
+        .history-title {
+            color: #1a75bc;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 1.2rem;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-value {
+            font-weight: 600;
+        }
+        
+        .history-high {
+            color: #e63946;
+        }
+        
+        .history-normal {
+            color: #2a9d8f;
+        }
+        
+        .history-low {
+            color: #1a75bc;
+        }
+        
+        .add-reading {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-title {
+            color: #1a75bc;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a75bc;
+            box-shadow: 0 0 0 2px rgba(26, 117, 188, 0.2);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #1a75bc 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 117, 188, 0.3);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .info-box {
+            background: #e8f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 25px;
+        }
+        
+        .info-title {
+            color: #1a75bc;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .info-list {
+            list-style-type: none;
+        }
+        
+        .info-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .info-list i {
+            color: #1a75bc;
+            margin-right: 10px;
+            margin-top: 4px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            padding: 20px;
+        }
+        
+        .glucose-indicator {
+            height: 10px;
+            background: linear-gradient(90deg, #1a75bc 0%, #2a9d8f 50%, #e63946 100%);
+            border-radius: 5px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .indicator-marker {
+            position: absolute;
+            top: -5px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 3px solid #e63946;
+            border-radius: 50%;
+            margin-left: -10px;
+        }
+        
+        .indicator-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            color: #777;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Blood Sugar Tracker</h1>
+            <p>Monitor your glucose levels and maintain your health</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="current-reading">
+                <h2 class="reading-title">Current Reading</h2>
+                <div class="reading-value">280 mg/dL</div>
+                <div class="reading-status">HIGH</div>
+                <div class="reading-time">Last checked: 2 hours ago</div>
+                
+                <div class="glucose-indicator">
+                    <div class="indicator-marker" style="left: 85%;"></div>
+                </div>
+                <div class="indicator-labels">
+                    <span>Low</span>
+                    <span>Normal</span>
+                    <span>High</span>
+                </div>
+                
+                <div class="reading-history">
+                    <h3 class="history-title">Recent History</h3>
+                    <div class="history-item">
+                        <span class="history-time">Today, 10:30 AM</span>
+                        <span class="history-value history-high">240 mg/dL</span>
+                    </div>
+                    <div class="history-item">
+                        <span class="history-time">Yesterday, 6:45 PM</span>
+                        <span class="history-value history-normal">110 mg/dL</span>
+                    </div>
+                    <div class="history-item">
+                        <span class="history-time">Yesterday, 9:15 AM</span>
+                        <span class="history-value history-normal">95 mg/dL</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="add-reading">
+                <h2 class="form-title">Add New Reading</h2>
+                <form id="readingForm">
+                    <div class="form-group">
+                        <label for="glucoseLevel">Glucose Level (mg/dL)</label>
+                        <input type="number" id="glucoseLevel" placeholder="Enter your glucose level" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="readingTime">Date & Time</label>
+                        <input type="datetime-local" id="readingTime" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes (optional)</label>
+                        <input type="text" id="notes" placeholder="Add any context about this reading">
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Save Reading</button>
+                </form>
+                
+                <div class="info-box">
+                    <h3 class="info-title">Blood Sugar Guidelines</h3>
+                    <ul class="info-list">
+                        <li><i class="fas fa-check-circle"></i> Normal fasting glucose: 70-100 mg/dL</li>
+                        <li><i class="fas fa-exclamation-circle"></i> Pre-diabetes: 100-125 mg/dL</li>
+                        <li><i class="fas fa-exclamation-triangle"></i> Diabetes: 126 mg/dL or higher</li>
+                        <li><i class="fas fa-notes-medical"></i> Consult your doctor for personalized targets</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 HealthTrack Pro | Always consult with your healthcare provider</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current datetime as default for the form
+            const now = new Date();
+            const timeString = now.toISOString().slice(0, 16);
+            document.getElementById('readingTime').value = timeString;
+            
+            // Form submission handler
+            document.getElementById('readingForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const glucoseLevel = document.getElementById('glucoseLevel').value;
+                const readingTime = document.getElementById('readingTime').value;
+                
+                if (glucoseLevel && readingTime) {
+                    // In a real app, you would save this data to a database
+                    // For this example, we'll just show an alert
+                    alert(`Reading of ${glucoseLevel} mg/dL recorded successfully!`);
+                    
+                    // Reset the form
+                    document.getElementById('readingForm').reset();
+                    document.getElementById('readingTime').value = timeString;
+                }
+            });
+            
+            // Add some sample interactions
+            const glucoseInput = document.getElementById('glucoseLevel');
+            glucoseInput.addEventListener('input', function() {
+                const value = this.value;
+                if (value) {
+                    if (value < 70) {
+                        this.style.borderColor = '#1a75bc';
+                    } else if (value >= 70 && value <= 125) {
+                        this.style.borderColor = '#2a9d8f';
+                    } else {
+                        this.style.borderColor = '#e63946';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

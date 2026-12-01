@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Upload Medical Records</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        background: linear-gradient(
+          135deg,
+          #0a0a0a,
+          #1a1a2e,
+          #16213e,
+          #0f3460,
+          #533483
+        );
+        color: #e0e0e0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .brand i {
+        color: #00ffff;
+        text-shadow: 0 0 14px #00ffff;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        color: #00ffff;
+        text-shadow: 0 0 10px #00ffff;
+      }
+      .subtitle {
+        color: #b8b8b8;
+        margin: 6px 0 16px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: rgba(20, 20, 35, 0.9);
+        border: 2px solid #00ffff;
+        border-radius: 15px;
+        padding: 16px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3),
+          inset 0 0 30px rgba(0, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+      }
+      .card h2 {
+        margin: 0 0 8px 0;
+        color: #00ffff;
+        text-shadow: 0 0 10px #00ffff;
+      }
+      .btn {
+        background: linear-gradient(45deg, #00ffff, #0080ff);
+        color: #fff;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 0 18px rgba(0, 255, 255, 0.3);
+      }
+      .btn:hover {
+        box-shadow: 0 0 26px rgba(0, 255, 255, 0.5);
+      }
+      .btn-secondary {
+        background: linear-gradient(45deg, #ff0066, #ff6600);
+        box-shadow: 0 0 18px rgba(255, 0, 102, 0.3);
+      }
+      .upload-area {
+        border: 2px dashed #00ffff;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        background: rgba(0, 255, 255, 0.05);
+      }
+      .upload-area:hover {
+        background: rgba(0, 255, 255, 0.1);
+      }
+      .file-list {
+        max-height: 220px;
+        overflow-y: auto;
+        margin-top: 10px;
+        background: rgba(0, 255, 255, 0.05);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 8px;
+      }
+      .file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-left: 4px solid #00ffff;
+        padding: 8px;
+        border-radius: 8px;
+        margin: 6px 0;
+      }
+      .roles {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .role {
+        flex: 1;
+        min-width: 160px;
+        text-align: center;
+        border: 2px solid #00ffff;
+        border-radius: 10px;
+        padding: 12px;
+        background: rgba(0, 255, 255, 0.05);
+        cursor: pointer;
+      }
+      .role.selected {
+        background: linear-gradient(45deg, #00ffff, #0080ff);
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+      }
+      .log {
+        max-height: 260px;
+        overflow-y: auto;
+        background: rgba(0, 255, 255, 0.05);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 10px;
+      }
+      .qr-box {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .muted {
+        color: #b8b8b8;
+      }
+    </style>
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="brand">
+        <i class="fas fa-file-medical"></i>
+        <h1>Upload Medical Records</h1>
+      </div>
+      <p class="subtitle">
+        Securely upload your medical records. All files are encrypted
+        end-to-end.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h2>
+            <i class="fas fa-cloud-upload-alt"></i> Drag & Drop or Click to
+            Upload
+          </h2>
+          <p class="muted">Supports PDF, JPG, DICOM (max 50MB)</p>
+          <div id="uploadArea" class="upload-area">
+            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem"></i>
+            <p>Drop files here</p>
+            <input
+              type="file"
+              id="fileInput"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.dcm,.dicom"
+              style="display: none"
+            />
+          </div>
+          <div id="fileList" class="file-list"></div>
+        </div>
+        <div class="card">
+          <h2><i class="fas fa-user-shield"></i> Access Roles</h2>
+          <div class="roles">
+            <div class="role" data-role="doctor">
+              <div><strong>Doctor</strong></div>
+              <div class="muted">Full Access</div>
+            </div>
+            <div class="role" data-role="pharmacist">
+              <div><strong>Pharmacist</strong></div>
+              <div class="muted">Partial Access</div>
+            </div>
+            <div class="role" data-role="diagnostics">
+              <div><strong>Diagnostics</strong></div>
+              <div class="muted">Read Only</div>
+            </div>
+          </div>
+          <div style="margin-top: 12px" class="qr-box">
+            <div id="qrcode"></div>
+            <div>
+              <button id="generateBtn" class="btn">
+                <i class="fas fa-qrcode"></i> Generate Secure QR Code
+              </button>
+              <p class="muted" style="margin: 6px 0 0 0">
+                Share this QR for selected role access.
+              </p>
+              <p class="muted" style="margin: 6px 0 0 0">
+                Expires in: <span id="shareExpiry">01:00:00</span>
+              </p>
+              <div
+                style="
+                  margin-top: 8px;
+                  display: flex;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  align-items: center;
+                "
+              >
+                <input
+                  id="secureLink"
+                  type="text"
+                  readonly
+                  style="
+                    flex: 1;
+                    min-width: 260px;
+                    padding: 10px;
+                    border-radius: 8px;
+                    border: 1px solid rgba(0, 255, 255, 0.2);
+                    background: rgba(0, 0, 0, 0.5);
+                    color: #e0e0e0;
+                  "
+                  placeholder="Generate to get secure link"
+                />
+                <button id="copyLinkBtn" class="btn">
+                  <i class="fas fa-copy"></i> Copy
+                </button>
+                <button id="shareLinkBtn" class="btn btn-secondary">
+                  <i class="fas fa-share-alt"></i> Share
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px">
+        <h2
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <span><i class="fas fa-clipboard-list"></i> Access Log</span>
+          <button
+            id="clearLogBtn"
+            class="btn btn-secondary"
+            style="font-size: 0.8rem; padding: 6px 12px"
+          >
+            <i class="fas fa-trash"></i> Clear Log
+          </button>
+        </h2>
+        <div id="accessLog" class="log"></div>
+      </div>
+
+      <div style="margin-top: 14px; display: flex; gap: 10px">
+        <a class="btn" href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a class="btn btn-secondary" href="health-alerts.html"
+          ><i class="fas fa-bell"></i> Health Alerts</a
+        >
+        <a class="btn btn-secondary" href="patient-auth.html"
+          ><i class="fas fa-user"></i> Patient Sign In</a
+        >
+      </div>
+    </div>
+
+    <script>
+      // Upload handling
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const fileList = document.getElementById("fileList");
+      const accessLog = document.getElementById("accessLog");
+      const qrcodeEl = document.getElementById("qrcode");
+      let qrcode = new QRCode(qrcodeEl, {
+        text: "HealthLock",
+        width: 128,
+        height: 128,
+      });
+      let selectedRole = "doctor";
+
+      function logAccess(message) {
+        const logs = JSON.parse(
+          localStorage.getItem("uploadAccessLog") || "[]"
+        );
+        logs.unshift({ id: Date.now(), message, at: new Date().toISOString() });
+        localStorage.setItem("uploadAccessLog", JSON.stringify(logs));
+        renderAccessLog();
+      }
+      function renderAccessLog() {
+        const logs = JSON.parse(
+          localStorage.getItem("uploadAccessLog") || "[]"
+        );
+        accessLog.innerHTML =
+          logs
+            .map(
+              (l) =>
+                `<div class="entry"><i class="fas fa-shield-alt"></i><div><div>${
+                  l.message
+                }</div><div class="muted">${new Date(
+                  l.at
+                ).toLocaleString()}</div></div></div>`
+            )
+            .join("") || '<p class="muted">No activity yet.</p>';
+      }
+      renderAccessLog();
+
+      uploadArea.addEventListener("click", () => fileInput.click());
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((ev) => {
+        uploadArea.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+      uploadArea.addEventListener("drop", (e) =>
+        handleFiles(e.dataTransfer.files)
+      );
+      fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+      function handleFiles(files) {
+        [...files].forEach((file) => uploadFile(file));
+      }
+      function uploadFile(file) {
+        if (file.size > 50 * 1024 * 1024) {
+          alert("Max 50MB");
+          return;
+        }
+        const item = document.createElement("div");
+        item.className = "file-item";
+        item.innerHTML = `<div><i class="fas fa-file"></i> ${
+          file.name
+        }</div><div class="muted">${(file.size / 1024 / 1024).toFixed(
+          2
+        )} MB</div>`;
+        fileList.prepend(item);
+        // Save a record to localStorage (demo)
+        const uploads = JSON.parse(localStorage.getItem("uploadsList") || "[]");
+        uploads.push({
+          id: Date.now(),
+          name: file.name,
+          size: file.size,
+          type: file.type || "application/octet-stream",
+          at: new Date().toISOString(),
+        });
+        localStorage.setItem("uploadsList", JSON.stringify(uploads));
+        logAccess("Uploaded " + file.name);
+      }
+
+      // Role selection
+      document.querySelectorAll(".role").forEach((el) => {
+        el.addEventListener("click", () => {
+          document
+            .querySelectorAll(".role")
+            .forEach((r) => r.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedRole = el.getAttribute("data-role");
+        });
+      });
+      document
+        .querySelector('.role[data-role="doctor"]')
+        .classList.add("selected");
+
+      let shareTimer = null;
+      let shareExpiryAt = null;
+
+      function startShareTimer() {
+        const el = document.getElementById("shareExpiry");
+        if (shareTimer) {
+          clearInterval(shareTimer);
+          shareTimer = null;
+        }
+        shareExpiryAt = Date.now() + 60 * 60 * 1000; // 1 hour
+        function tick() {
+          const left = Math.max(0, shareExpiryAt - Date.now());
+          const h = Math.floor(left / 3600000);
+          const m = Math.floor((left % 3600000) / 60000);
+          const s = Math.floor((left % 60000) / 1000);
+          el.textContent = `${String(h).padStart(2, "0")}:${String(m).padStart(
+            2,
+            "0"
+          )}:${String(s).padStart(2, "0")}`;
+          if (left <= 0) {
+            clearInterval(shareTimer);
+            shareTimer = null;
+            el.textContent = "00:00:00";
+          }
+        }
+        tick();
+        shareTimer = setInterval(tick, 1000);
+      }
+
+      function buildSecureLink(token) {
+        // For demo, build a local link that includes the token and selected role
+        const base =
+          window.location.origin +
+          window.location.pathname.replace("upload.html", "");
+        return `${base}medico.html#token=${encodeURIComponent(
+          token
+        )}&role=${encodeURIComponent(selectedRole)}`;
+      }
+
+      document.getElementById("generateBtn").addEventListener("click", () => {
+        const token =
+          "secure-" + selectedRole + "-" + Math.floor(Math.random() * 100000);
+        qrcodeEl.innerHTML = "";
+        qrcode = new QRCode(qrcodeEl, {
+          text: token,
+          width: 128,
+          height: 128,
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+        const link = buildSecureLink(token);
+        document.getElementById("secureLink").value = link;
+        startShareTimer();
+        logAccess("Generated secure link for " + selectedRole.toUpperCase());
+      });
+
+      document
+        .getElementById("copyLinkBtn")
+        .addEventListener("click", async () => {
+          const link = document.getElementById("secureLink").value;
+          if (!link) return;
+          try {
+            await navigator.clipboard.writeText(link);
+            alert("Link copied");
+          } catch (_) {
+            alert("Copy failed");
+          }
+        });
+
+      document
+        .getElementById("shareLinkBtn")
+        .addEventListener("click", async () => {
+          const link = document.getElementById("secureLink").value;
+          if (!link) return;
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: "HealthLock Secure Link",
+                text: "Access shared medical records",
+                url: link,
+              });
+            } catch (_) {}
+          } else {
+            alert("Sharing not supported. Copy the link instead.");
+          }
+        });
+
+      // Clear access log functionality
+      document.getElementById("clearLogBtn").addEventListener("click", () => {
+        if (
+          confirm(
+            "Are you sure you want to clear the access log? This action cannot be undone."
+          )
+        ) {
+          localStorage.removeItem("uploadAccessLog");
+          renderAccessLog();
+          logAccess("Access log cleared by user");
+        }
+      });
+    </script>
+  </body>
+</html>

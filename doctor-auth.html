@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Doctor Portal Sign In</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            color:#e0e0e0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .auth-card { width: 95%; max-width: 420px; background: rgba(20,20,35,0.9); border:2px solid #00ffff; border-radius:16px; padding:24px; box-shadow: 0 0 30px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,255,255,0.1); backdrop-filter: blur(10px); }
+        .brand { display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:16px; }
+        .brand i { color:#00ffff; text-shadow:0 0 14px #00ffff; }
+        h1 { margin:0; font-size:1.3rem; color:#00ffff; text-shadow:0 0 10px #00ffff; text-align:center; }
+        .tabs { display:flex; gap:8px; margin:16px 0 12px 0; }
+        .btn { background: linear-gradient(45deg,#00ffff,#0080ff); color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; box-shadow:0 0 18px rgba(0,255,255,0.3); }
+        .btn:hover { box-shadow:0 0 26px rgba(0,255,255,0.5); }
+        .btn-secondary { background: linear-gradient(45deg,#ff0066,#ff6600); box-shadow: 0 0 18px rgba(255,0,102,0.3); }
+        .muted { color:#b8b8b8; font-size:0.9rem; text-align:center; }
+        .field { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+        label { color:#e0e0e0; font-size:0.95rem; }
+        input { padding:12px; border-radius:8px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.5); color:#e0e0e0; }
+        .hidden { display:none; }
+        .footer { margin-top:16px; text-align:center; color:#b8b8b8; font-size:0.85rem; }
+        .actions { display:flex; gap:10px; justify-content:space-between; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="auth-card">
+        <div class="brand"><i class="fas fa-user-md"></i><h1>Doctor Portal</h1></div>
+        <div class="tabs">
+            <button id="tabSignIn" class="btn">Sign In</button>
+            <button id="tabRegister" class="btn btn-secondary">Register</button>
+        </div>
+
+        <form id="signInForm">
+            <div class="field">
+                <label for="signinEmail">Email</label>
+                <input id="signinEmail" type="email" placeholder="doctor@hospital.com" required />
+            </div>
+            <div class="field">
+                <label for="signinPassword">Password</label>
+                <input id="signinPassword" type="password" placeholder="••••••••" required />
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+                <a href="medico.html" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Patient Page</a>
+            </div>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <div class="field">
+                <label for="regName">Full Name</label>
+                <input id="regName" type="text" placeholder="Dr. John Doe" required />
+            </div>
+            <div class="field">
+                <label for="regHospital">Hospital/Clinic</label>
+                <input id="regHospital" type="text" placeholder="City Hospital" />
+            </div>
+            <div class="field">
+                <label for="regEmail">Email</label>
+                <input id="regEmail" type="email" placeholder="doctor@hospital.com" required />
+            </div>
+            <div class="field">
+                <label for="regPassword">Password</label>
+                <input id="regPassword" type="password" placeholder="Create a password" required />
+            </div>
+            <button type="submit" class="btn" style="width:100%"><i class="fas fa-user-plus"></i> Create Account</button>
+        </form>
+
+        <p id="authMsg" class="muted" style="min-height:22px; margin-top:10px;"></p>
+        <div class="footer">Local demo only. In production, authentication is server-side and encrypted.</div>
+    </div>
+
+    <script>
+        const tabSignIn = document.getElementById('tabSignIn');
+        const tabRegister = document.getElementById('tabRegister');
+        const signInForm = document.getElementById('signInForm');
+        const registerForm = document.getElementById('registerForm');
+        const authMsg = document.getElementById('authMsg');
+
+        function getDoctors(){ return JSON.parse(localStorage.getItem('doctors')||'[]'); }
+        function setDoctors(list){ localStorage.setItem('doctors', JSON.stringify(list)); }
+        function setAuthSession(email){ localStorage.setItem('doctorAuth', JSON.stringify({ email, token: 'tok_'+Date.now() })); }
+
+        tabSignIn.addEventListener('click', ()=>{ signInForm.classList.remove('hidden'); registerForm.classList.add('hidden'); authMsg.textContent=''; });
+        tabRegister.addEventListener('click', ()=>{ registerForm.classList.remove('hidden'); signInForm.classList.add('hidden'); authMsg.textContent=''; });
+
+        signInForm.addEventListener('submit', (e)=>{
+            e.preventDefault();
+            const email = document.getElementById('signinEmail').value.trim().toLowerCase();
+            const password = document.getElementById('signinPassword').value;
+            const doctors = getDoctors();
+            const match = doctors.find(d=>d.email===email && d.password===password);
+            if(!match){ authMsg.textContent = 'Invalid credentials.'; return; }
+            setAuthSession(email);
+            window.location.href = 'doctor.html';
+        });
+
+        registerForm.addEventListener('submit', (e)=>{
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const hospital = document.getElementById('regHospital').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const password = document.getElementById('regPassword').value;
+            const doctors = getDoctors();
+            if (doctors.find(d=>d.email===email)) { authMsg.textContent='Account already exists.'; return; }
+            doctors.push({ name, hospital, email, password, createdAt: Date.now() });
+            setDoctors(doctors);
+            setAuthSession(email);
+            window.location.href = 'doctor.html';
+        });
+
+        // If already signed in, go to portal
+        (function autoRedirect(){
+            try { const s = JSON.parse(localStorage.getItem('doctorAuth')||'null'); if (s && s.email) { window.location.href='doctor.html'; } } catch(_){}
+        })();
+    </script>
+</body>
+</html>

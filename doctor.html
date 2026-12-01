@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Doctor Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        .brand i {
+            color: #00ffff;
+            text-shadow: 0 0 14px #00ffff;
+        }
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0,255,255,0.3);
+        }
+        .btn:hover { box-shadow: 0 0 28px rgba(0,255,255,0.5); }
+        .btn-secondary {
+            background: linear-gradient(45deg, #ff0066, #ff6600);
+            box-shadow: 0 0 20px rgba(255,0,102,0.3);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background: rgba(20, 20, 35, 0.9);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3), inset 0 0 30px rgba(0, 255, 255, 0.1);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .card h2 { margin: 0 0 10px 0; color: #00ffff; text-shadow: 0 0 10px #00ffff; }
+        .log-container {
+            max-height: 420px;
+            overflow-y: auto;
+            background: rgba(0, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid rgba(0,255,255,0.2);
+        }
+        .entry { display:flex; gap:10px; align-items:flex-start; padding:10px; border-bottom:1px dashed rgba(255,255,255,0.1); }
+        .entry i { color:#00ffff; }
+        .entry .meta { font-size: 0.85rem; color:#b8b8b8; }
+        .entry-actions { margin-left:auto; display:flex; gap:8px; }
+        .split { display:grid; grid-template-columns: 220px 1fr; gap: 12px; }
+        .pill { display:inline-block; padding:2px 8px; border-radius:12px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.15); }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .split { grid-template-columns: 1fr; } }
+        .compose { display:flex; gap:8px; margin-top:10px; }
+        .compose input { flex:1; padding:10px; border-radius:8px; border:1px solid rgba(0,255,255,0.2); background:rgba(0,0,0,0.5); color:#e0e0e0; }
+        .muted { color:#b8b8b8; }
+        .footer { margin-top: 24px; text-align:center; color:#b8b8b8; font-size:0.9rem; }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div class="brand"><i class="fas fa-user-md"></i><strong>HealthLock Doctor Portal</strong></div>
+            <div>
+                <button id="signOutBtn" class="btn btn-secondary" style="margin-right:8px;"><i class="fas fa-right-from-bracket"></i> Sign Out</button>
+                <a class="btn" href="medico.html"><i class="fas fa-arrow-left"></i> Patient Page</a>
+            </div>
+        </div>
+        <div class="grid">
+            <div class="card">
+                <h2><i class="fas fa-inbox"></i> Reports Inbox</h2>
+                <p class="muted">Patient uploads appear here. Review and download.</p>
+                <div id="inboxList" class="log-container"></div>
+            </div>
+            <div class="card">
+                <h2><i class="fas fa-comments"></i> Messages</h2>
+                <div class="split">
+                    <div id="patientsList" class="log-container"></div>
+                    <div style="display:flex; flex-direction:column;">
+                        <div id="conversation" class="log-container" style="flex:1;"></div>
+                        <div class="compose">
+                            <input id="replyInput" type="text" placeholder="Type a reply..." />
+                            <button id="sendReplyBtn" class="btn"><i class="fas fa-paper-plane"></i> Send</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="muted" style="margin-top:8px;">Tip: Select a patient from the list to view the conversation.</p>
+            </div>
+        </div>
+        <div class="footer">Local demo using browser storage • Encryption and delivery are handled by backend in production</div>
+    </div>
+
+    <script>
+        // Auth guard
+        (function guard(){
+            try { const s = JSON.parse(localStorage.getItem('doctorAuth')||'null'); if (!s || !s.email) { window.location.href='doctor-auth.html'; } } catch(_) { window.location.href='doctor-auth.html'; }
+        })();
+        document.getElementById('signOutBtn').addEventListener('click', ()=>{ localStorage.removeItem('doctorAuth'); window.location.href='doctor-auth.html'; });
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        function getIconForType(mime) {
+            if (!mime) return 'fas fa-file';
+            if (mime.includes('pdf')) return 'fas fa-file-pdf';
+            if (mime.includes('image')) return 'fas fa-file-image';
+            if (mime.includes('dicom')) return 'fas fa-file-medical';
+            return 'fas fa-file';
+        }
+        function getMessagesStore() {
+            return JSON.parse(localStorage.getItem('messagesByPatient') || '{}');
+        }
+        function setMessagesStore(store) {
+            localStorage.setItem('messagesByPatient', JSON.stringify(store));
+        }
+
+        const inboxList = document.getElementById('inboxList');
+        const patientsList = document.getElementById('patientsList');
+        const conversation = document.getElementById('conversation');
+        const replyInput = document.getElementById('replyInput');
+        const sendReplyBtn = document.getElementById('sendReplyBtn');
+        let activePatientId = null;
+
+        function renderDoctorInbox() {
+            const items = JSON.parse(localStorage.getItem('doctorInbox') || '[]').reverse();
+            if (items.length === 0) { inboxList.innerHTML = '<p class="muted">No reports yet.</p>'; return; }
+            inboxList.innerHTML = items.map(item => `
+                <div class="entry" data-id="${item.id}">
+                    <i class="${getIconForType(item.fileType)}"></i>
+                    <div>
+                        <div><strong>${item.fileName}</strong> <span class="pill">${formatFileSize(item.fileSize)}</span></div>
+                        <div class="meta">Uploaded ${new Date(item.uploadedAt).toLocaleString()} ${item.reviewed ? '• Reviewed' : ''}</div>
+                    </div>
+                    <div class="entry-actions">
+                        <button class="btn btn-secondary" onclick="markReviewed(${item.id})">${item.reviewed ? 'Reviewed' : 'Mark Reviewed'}</button>
+                        <button class="btn" onclick="downloadInboxItem(${item.id})"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        window.markReviewed = function(id) {
+            const items = JSON.parse(localStorage.getItem('doctorInbox') || '[]');
+            const idx = items.findIndex(i => i.id === id);
+            if (idx >= 0) { items[idx].reviewed = true; localStorage.setItem('doctorInbox', JSON.stringify(items)); renderDoctorInbox(); }
+        }
+        window.downloadInboxItem = function(id) {
+            const items = JSON.parse(localStorage.getItem('doctorInbox') || '[]');
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            if (item.dataUrl) { const a = document.createElement('a'); a.href = item.dataUrl; a.download = item.fileName; a.click(); }
+            else { alert('File too large to preview (metadata only in demo).'); }
+        }
+
+        function renderPatientsList() {
+            const store = getMessagesStore();
+            const patientIds = Object.keys(store);
+            if (patientIds.length === 0) { patientsList.innerHTML = '<p class="muted">No conversations yet.</p>'; return; }
+            patientsList.innerHTML = patientIds.map(pid => {
+                const msgs = store[pid] || [];
+                const last = msgs[msgs.length - 1];
+                const preview = last ? (last.text || '').slice(0, 28) : '';
+                return `<div class="entry" data-pid="${pid}" onclick="selectPatient('${pid}')">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <div><strong>${pid}</strong></div>
+                                <div class="meta">${preview}</div>
+                            </div>
+                        </div>`;
+            }).join('');
+        }
+        window.selectPatient = function(pid) { activePatientId = pid; renderConversation(); }
+
+        function renderConversation() {
+            if (!activePatientId) { conversation.innerHTML = '<p class="muted">Select a patient conversation.</p>'; return; }
+            const store = getMessagesStore();
+            const msgs = store[activePatientId] || [];
+            if (msgs.length === 0) { conversation.innerHTML = '<p class="muted">No messages yet.</p>'; return; }
+            conversation.innerHTML = msgs.map(m => `
+                <div style="margin:6px 0; ${m.from === 'doctor' ? 'text-align:right;' : ''}">
+                    <span style="display:inline-block; max-width:70%; padding:8px 12px; border-radius:10px; background:${m.from==='doctor'?'rgba(0,255,255,0.15)':'rgba(255,0,255,0.15)'}; border:1px solid rgba(255,255,255,0.1);">${m.text}</span>
+                </div>
+            `).join('');
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+
+        if (sendReplyBtn) {
+            sendReplyBtn.addEventListener('click', () => {
+                if (!activePatientId) { alert('Select a patient to reply.'); return; }
+                const text = (replyInput.value || '').trim();
+                if (!text) return;
+                const store = getMessagesStore();
+                store[activePatientId] = store[activePatientId] || [];
+                store[activePatientId].push({ from: 'doctor', text, at: Date.now() });
+                setMessagesStore(store);
+                replyInput.value = '';
+                renderConversation();
+                renderPatientsList();
+            });
+        }
+
+        (function seedDemo(){
+            const store = getMessagesStore();
+            if (!store['patient.self']) {
+                store['patient.self'] = [{ from:'patient', text:'Hello doctor, can you review my report?', at: Date.now()-120000 }];
+                setMessagesStore(store);
+            }
+        })();
+
+        renderDoctorInbox();
+        renderPatientsList();
+    </script>
+</body>
+</html>

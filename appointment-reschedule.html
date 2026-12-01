@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Reschedule Appointment</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body { 
+            margin: 0; 
+            background: linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e,#0f3460,#533483); 
+            color: #e0e0e0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 18px; 
+        }
+        .brand i { 
+            color: #00ffff; 
+            text-shadow: 0 0 14px #00ffff; 
+        }
+        h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            color: #00ffff; 
+            text-shadow: 0 0 10px #00ffff; 
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+        }
+        .appointment-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .appointment-icon {
+            font-size: 4rem;
+            color: #0088ff;
+            margin-bottom: 20px;
+        }
+        .appointment-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .appointment-details {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        .appointment-time {
+            color: #999;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: rgba(20,20,35,0.9);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .card h3 {
+            margin: 0 0 15px 0;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+        }
+        .calendar-header {
+            text-align: center;
+            font-weight: bold;
+            color: #00ffff;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .calendar-day:hover {
+            background: rgba(0,255,255,0.1);
+            border-color: rgba(0,255,255,0.3);
+        }
+        .calendar-day.available {
+            background: rgba(0,255,136,0.1);
+            border-color: rgba(0,255,136,0.3);
+            color: #00ff88;
+        }
+        .calendar-day.selected {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: white;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0,255,255,0.5);
+        }
+        .calendar-day.other-month {
+            color: #666;
+            cursor: default;
+        }
+        .calendar-day.other-month:hover {
+            background: none;
+            border-color: rgba(255,255,255,0.1);
+        }
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-nav button {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .calendar-nav button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .time-slot {
+            padding: 12px;
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0,255,255,0.05);
+        }
+        .time-slot:hover {
+            background: rgba(0,255,255,0.1);
+            border-color: rgba(0,255,255,0.5);
+        }
+        .time-slot.selected {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: white;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0,255,255,0.5);
+        }
+        .time-slot.unavailable {
+            background: rgba(255,68,68,0.1);
+            border-color: rgba(255,68,68,0.3);
+            color: #ff6666;
+            cursor: not-allowed;
+        }
+        .time-slot.unavailable:hover {
+            background: rgba(255,68,68,0.1);
+            border-color: rgba(255,68,68,0.3);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.5);
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+        }
+        .btn {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(0,255,255,0.3);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            margin: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { 
+            box-shadow: 0 0 26px rgba(0,255,255,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-secondary { 
+            background: linear-gradient(45deg,#ff0066,#ff6600); 
+            box-shadow: 0 0 18px rgba(255,0,102,0.3); 
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 0 26px rgba(255,0,102,0.5);
+        }
+        .success-message {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .current-appointment {
+            background: rgba(255,68,68,0.1);
+            border: 1px solid rgba(255,68,68,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .current-appointment h4 {
+            color: #ff4444;
+            margin: 0 0 10px 0;
+        }
+        .current-appointment p {
+            margin: 5px 0;
+            color: #b8b8b8;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="container">
+        <a href="health-alerts.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Alerts
+        </a>
+
+        <div class="brand">
+            <i class="fas fa-calendar-alt"></i>
+            <h1>Reschedule Appointment</h1>
+        </div>
+
+        <div class="appointment-card">
+            <div class="appointment-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="appointment-name">Dr. Patel - Diabetes Checkup</div>
+            <div class="appointment-details">Current appointment: Tomorrow at 10:00 AM</div>
+            <div class="appointment-time">Duration: 30 minutes</div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Appointment Rescheduled Successfully!</h3>
+            <p>Your new appointment has been confirmed. You'll receive a confirmation email shortly.</p>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3><i class="fas fa-calendar"></i> Select New Date</h3>
+                <div class="calendar-nav">
+                    <button onclick="previousMonth()">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <h4 id="currentMonth">December 2024</h4>
+                    <button onclick="nextMonth()">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="calendar" id="calendar">
+                    <!-- Calendar will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-clock"></i> Select New Time</h3>
+                <div id="timeSlots">
+                    <p style="text-align: center; color: #b8b8b8;">Please select a date first</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-info-circle"></i> Current Appointment Details</h3>
+            <div class="current-appointment">
+                <h4><i class="fas fa-exclamation-triangle"></i> Current Appointment</h4>
+                <p><strong>Date:</strong> Tomorrow (December 20, 2024)</p>
+                <p><strong>Time:</strong> 10:00 AM - 10:30 AM</p>
+                <p><strong>Doctor:</strong> Dr. Sarah Patel</p>
+                <p><strong>Type:</strong> Diabetes Checkup</p>
+                <p><strong>Location:</strong> Medical Center - Room 205</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-edit"></i> Additional Information</h3>
+            <form id="rescheduleForm">
+                <div class="form-group">
+                    <label for="reason">Reason for Rescheduling:</label>
+                    <select id="reason" required>
+                        <option value="">Select a reason</option>
+                        <option value="conflict">Schedule Conflict</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="travel">Travel</option>
+                        <option value="health">Health Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Additional Notes:</label>
+                    <textarea id="notes" rows="3" placeholder="Any additional information or special requests..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="preferredContact">Preferred Contact Method:</label>
+                    <select id="preferredContact" required>
+                        <option value="">Select contact method</option>
+                        <option value="email">Email</option>
+                        <option value="phone">Phone Call</option>
+                        <option value="sms">Text Message</option>
+                    </select>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-calendar-check"></i> Confirm Reschedule
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelReschedule()">
+                        <i class="fas fa-times"></i> Cancel Reschedule
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="health-alerts.html" class="btn">Back to Alerts</a>
+            <a href="medico.html" class="btn btn-secondary">Home</a>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // Initialize calendar
+        function initCalendar() {
+            renderCalendar();
+            updateCurrentMonth();
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            let html = '';
+            
+            // Calendar headers
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+                html += `<div class="calendar-header">${day}</div>`;
+            });
+            
+            // Calendar days
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const isCurrentMonth = date.getMonth() === month;
+                const isToday = date.toDateString() === new Date().toDateString();
+                const isAvailable = isAvailableDate(date);
+                
+                let classes = 'calendar-day';
+                if (!isCurrentMonth) classes += ' other-month';
+                if (isToday) classes += ' today';
+                if (isAvailable) classes += ' available';
+                if (selectedDate && date.toDateString() === selectedDate.toDateString()) {
+                    classes += ' selected';
+                }
+                
+                html += `<div class="calendar-day ${classes}" onclick="selectDate('${date.toISOString()}')">${date.getDate()}</div>`;
+            }
+            
+            calendar.innerHTML = html;
+        }
+
+        function isAvailableDate(date) {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            // Available dates: tomorrow onwards, excluding weekends
+            return date >= tomorrow && date.getDay() !== 0 && date.getDay() !== 6;
+        }
+
+        function selectDate(dateString) {
+            const date = new Date(dateString);
+            if (!isAvailableDate(date)) return;
+            
+            selectedDate = date;
+            selectedTime = null;
+            
+            // Update calendar selection
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                day.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Render time slots
+            renderTimeSlots(date);
+        }
+
+        function renderTimeSlots(date) {
+            const timeSlotsContainer = document.getElementById('timeSlots');
+            const availableTimes = [
+                '9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
+                '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM', '4:30 PM'
+            ];
+            
+            let html = '<h4 style="margin-bottom: 15px;">Available Times for ' + date.toLocaleDateString() + '</h4>';
+            html += '<div class="time-slots">';
+            
+            availableTimes.forEach(time => {
+                const isAvailable = Math.random() > 0.3; // 70% chance of being available
+                const classes = isAvailable ? 'time-slot' : 'time-slot unavailable';
+                const onclick = isAvailable ? `onclick="selectTime('${time}')"` : '';
+                
+                html += `<div class="time-slot ${classes}" ${onclick}>${time}</div>`;
+            });
+            
+            html += '</div>';
+            timeSlotsContainer.innerHTML = html;
+        }
+
+        function selectTime(time) {
+            selectedTime = time;
+            
+            // Update time slot selection
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+            updateCurrentMonth();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+            updateCurrentMonth();
+        }
+
+        function updateCurrentMonth() {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                               'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('currentMonth').textContent = 
+                monthNames[currentDate.getMonth()] + ' ' + currentDate.getFullYear();
+        }
+
+        // Handle form submission
+        document.getElementById('rescheduleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedDate || !selectedTime) {
+                alert('Please select both a date and time for your appointment.');
+                return;
+            }
+            
+            const reason = document.getElementById('reason').value;
+            const notes = document.getElementById('notes').value;
+            const contactMethod = document.getElementById('preferredContact').value;
+            
+            // Save to localStorage
+            const rescheduleLog = JSON.parse(localStorage.getItem('rescheduleLog') || '[]');
+            const newEntry = {
+                id: Date.now(),
+                originalDate: '2024-12-20T10:00:00',
+                newDate: selectedDate.toISOString(),
+                newTime: selectedTime,
+                reason: reason,
+                notes: notes,
+                contactMethod: contactMethod,
+                timestamp: new Date().toISOString()
+            };
+            
+            rescheduleLog.unshift(newEntry);
+            localStorage.setItem('rescheduleLog', JSON.stringify(newEntry));
+            
+            // Show success message
+            document.getElementById('successMessage').classList.add('show');
+            
+            // Reset form
+            this.reset();
+            
+            // Hide success message after 8 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 8000);
+        });
+
+        function cancelReschedule() {
+            if (confirm('Are you sure you want to cancel the reschedule? Your original appointment will remain unchanged.')) {
+                window.location.href = 'health-alerts.html';
+            }
+        }
+
+        // Initialize
+        initCalendar();
+    </script>
+</body>
+</html>

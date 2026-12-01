@@ -1,0 +1,121 @@
+/* Neutral theme overrides to remove neon colors and simplify styling */
+
+/* Base */
+body {
+	background: #0f1320 !important;
+	color: #e6e6e6 !important;
+}
+
+/* Headings and brand icons */
+.brand i,
+h1,
+.card h2,
+.logo i {
+	color: #6fb2ff !important;
+	text-shadow: none !important;
+	animation: none !important;
+}
+
+/* Buttons */
+.btn,
+button,
+.back-btn,
+.actions .btn,
+.role.selected,
+.btn-secondary {
+	background: #2a3a58 !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+	border: 1px solid #3a4a68 !important;
+}
+
+.btn:hover,
+.actions .btn:hover {
+	background: #334768 !important;
+	box-shadow: none !important;
+}
+
+.btn-secondary {
+	background: #3a4a68 !important;
+}
+
+/* Cards and panels */
+.card,
+.auth-card,
+.section,
+.panel,
+.grid > div,
+.file-list,
+.log,
+.upload-area,
+.upload,
+.qr-box,
+.details,
+.alert-card,
+.summary,
+.stats,
+.info-box {
+	background: #141a2a !important;
+	border: 1px solid #2a3550 !important;
+	box-shadow: none !important;
+}
+
+/* Remove neon borders and dashed accents */
+.upload-area,
+.file-item,
+.role,
+.card,
+.auth-card {
+	border-color: #2a3550 !important;
+}
+
+.file-item { border-left: 4px solid #2a3550 !important; }
+
+/* Links and accents */
+a,
+.link,
+.muted,
+.subtitle {
+	color: #b5c2d6 !important;
+}
+
+/* Icons previously colored neon */
+.alert-icon.warning { color: #d9534f !important; }
+.alert-icon.clock { color: #f0ad4e !important; }
+.alert-icon.calendar { color: #5bc0de !important; }
+.alert-icon.info { color: #5bc0de !important; }
+.alert-icon.success { color: #5cb85c !important; }
+
+/* Kill all gradients */
+*[style*="linear-gradient"],
+.btn,
+.btn-secondary,
+.role.selected {
+	background-image: none !important;
+}
+
+/* Remove text glows */
+*[style*="text-shadow"],
+.brand i,
+h1,
+.card h2 {
+	text-shadow: none !important;
+}
+
+/* Remove global glows */
+*[style*="box-shadow"],
+.card,
+.btn,
+.btn-secondary,
+.role.selected {
+	box-shadow: none !important;
+}
+
+/* Priority badges and status chips to muted variants */
+.priority-low { background: #e8f0e8 !important; color: #2d5a2d !important; }
+.priority-medium { background: #fff3cd !important; color: #856404 !important; }
+.priority-high { background: #f8d7da !important; color: #721c24 !important; }
+.priority-urgent { background: #f5c6cb !important; color: #721c24 !important; }
+
+/* Containers */
+.container { padding: 20px !important; } 

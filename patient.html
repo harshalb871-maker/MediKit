@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Patient Portal</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background: linear-gradient(
+          135deg,
+          #0a0a0a 0%,
+          #1a1a2e 25%,
+          #16213e 50%,
+          #0f3460 75%,
+          #533483 100%
+        );
+        color: #e0e0e0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand i {
+        color: #00ffff;
+        text-shadow: 0 0 14px #00ffff;
+      }
+      .btn {
+        background: linear-gradient(45deg, #00ffff, #0080ff);
+        color: #fff;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 0 18px rgba(0, 255, 255, 0.3);
+      }
+      .btn:hover {
+        box-shadow: 0 0 26px rgba(0, 255, 255, 0.5);
+      }
+      .btn-secondary {
+        background: linear-gradient(45deg, #ff0066, #ff6600);
+        box-shadow: 0 0 18px rgba(255, 0, 102, 0.3);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: rgba(20, 20, 35, 0.9);
+        border: 2px solid #00ffff;
+        border-radius: 15px;
+        padding: 16px;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3),
+          inset 0 0 30px rgba(0, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+      }
+      .card h2 {
+        margin: 0 0 10px 0;
+        color: #00ffff;
+        text-shadow: 0 0 10px #00ffff;
+      }
+      .log {
+        max-height: 280px;
+        overflow-y: auto;
+        background: rgba(0, 255, 255, 0.05);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 10px;
+      }
+      .entry {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 8px;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+      }
+      .entry i {
+        color: #00ffff;
+      }
+      .compose {
+        display: flex;
+        gap: 8px;
+      }
+      .compose input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        background: rgba(0, 0, 0, 0.5);
+        color: #e0e0e0;
+      }
+      .upload {
+        border: 2px dashed #00ffff;
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        background: rgba(0, 255, 255, 0.05);
+      }
+      .upload:hover {
+        background: rgba(0, 255, 255, 0.1);
+      }
+    </style>
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <i class="fas fa-user"></i><strong>Patient Portal</strong>
+        </div>
+        <div>
+          <button
+            id="signOutBtn"
+            class="btn btn-secondary"
+            style="margin-right: 8px"
+          >
+            <i class="fas fa-right-from-bracket"></i> Sign Out
+          </button>
+          <a class="btn" href="index.html"><i class="fas fa-home"></i> Home</a>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2><i class="fas fa-file-medical"></i> Upload Reports</h2>
+          <div id="uploadArea" class="upload">
+            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem"></i>
+            <p>Drag & Drop or Click to Upload (PDF, Images, DICOM)</p>
+            <input
+              type="file"
+              id="fileInput"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.dcm,.dicom"
+              style="display: none"
+            />
+          </div>
+          <div id="uploadLog" class="log" style="margin-top: 10px"></div>
+        </div>
+        <div class="card">
+          <h2><i class="fas fa-comments"></i> Contact Doctor</h2>
+          <div
+            id="patientConversation"
+            class="log"
+            style="margin-bottom: 10px"
+          ></div>
+          <div class="compose">
+            <input
+              id="patientMessageInput"
+              type="text"
+              placeholder="Type your message..."
+            />
+            <button id="patientSendBtn" class="btn">
+              <i class="fas fa-paper-plane"></i> Send
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Auth guard
+      (function guard() {
+        try {
+          const s = JSON.parse(localStorage.getItem("patientAuth") || "null");
+          if (!s || !s.email) {
+            window.location.href = "patient-auth.html";
+          }
+        } catch (_) {
+          window.location.href = "patient-auth.html";
+        }
+      })();
+      document.getElementById("signOutBtn").addEventListener("click", () => {
+        localStorage.removeItem("patientAuth");
+        window.location.href = "patient-auth.html";
+      });
+
+      // Upload to doctorInbox
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const uploadLog = document.getElementById("uploadLog");
+      uploadArea.addEventListener("click", () => fileInput.click());
+      ["dragenter", "dragover", "dragleave", "drop"].forEach((ev) => {
+        uploadArea.addEventListener(
+          ev,
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          },
+          false
+        );
+      });
+      ["dragenter", "dragover"].forEach((ev) =>
+        uploadArea.addEventListener(ev, () =>
+          uploadArea.classList.add("dragover")
+        )
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        uploadArea.addEventListener(ev, () =>
+          uploadArea.classList.remove("dragover")
+        )
+      );
+      uploadArea.addEventListener("drop", (e) =>
+        handleFiles(e.dataTransfer.files)
+      );
+      fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+      function log(msg) {
+        const d = document.createElement("div");
+        d.textContent = msg;
+        uploadLog.prepend(d);
+      }
+      function formatFileSize(bytes) {
+        if (bytes === 0) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+      }
+      function handleFiles(files) {
+        [...files].forEach((file) => simulateUpload(file));
+      }
+      function simulateUpload(file) {
+        let progress = 0;
+        const id = setInterval(() => {
+          progress += Math.random() * 25;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(id);
+            saveToDoctorInbox(file);
+            log(
+              "Uploaded: " + file.name + " (" + formatFileSize(file.size) + ")"
+            );
+          }
+        }, 250);
+      }
+      function saveToDoctorInbox(file) {
+        try {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const stored = JSON.parse(
+              localStorage.getItem("doctorInbox") || "[]"
+            );
+            stored.push({
+              id: Date.now(),
+              fileName: file.name,
+              fileType: file.type || "application/octet-stream",
+              fileSize: file.size,
+              uploadedAt: new Date().toISOString(),
+              reviewed: false,
+              dataUrl: file.size <= 5 * 1024 * 1024 ? e.target.result : null,
+            });
+            localStorage.setItem("doctorInbox", JSON.stringify(stored));
+          };
+          if (file.size <= 5 * 1024 * 1024) {
+            reader.readAsDataURL(file);
+          } else {
+            const stored = JSON.parse(
+              localStorage.getItem("doctorInbox") || "[]"
+            );
+            stored.push({
+              id: Date.now(),
+              fileName: file.name,
+              fileType: file.type || "application/octet-stream",
+              fileSize: file.size,
+              uploadedAt: new Date().toISOString(),
+              reviewed: false,
+              dataUrl: null,
+            });
+            localStorage.setItem("doctorInbox", JSON.stringify(stored));
+          }
+        } catch (_) {}
+      }
+
+      // Messaging to doctor
+      const patientConversation = document.getElementById(
+        "patientConversation"
+      );
+      const patientMessageInput = document.getElementById(
+        "patientMessageInput"
+      );
+      const patientSendBtn = document.getElementById("patientSendBtn");
+      function getMessagesStore() {
+        return JSON.parse(localStorage.getItem("messagesByPatient") || "{}");
+      }
+      function setMessagesStore(s) {
+        localStorage.setItem("messagesByPatient", JSON.stringify(s));
+      }
+      function renderPatientConversation() {
+        const store = getMessagesStore();
+        const msgs = store["patient.self"] || [];
+        if (msgs.length === 0) {
+          patientConversation.innerHTML =
+            '<p class="muted">No messages yet.</p>';
+          return;
+        }
+        patientConversation.innerHTML = msgs
+          .map(
+            (m) =>
+              `<div style="margin:6px 0; ${
+                m.from === "patient" ? "text-align:right;" : ""
+              }"><span style="display:inline-block; max-width:80%; padding:8px 12px; border-radius:10px; background:${
+                m.from === "patient"
+                  ? "rgba(0,255,255,0.15)"
+                  : "rgba(255,0,255,0.15)"
+              }; border:1px solid rgba(255,255,255,0.1);">${
+                m.text
+              }</span></div>`
+          )
+          .join("");
+        patientConversation.scrollTop = patientConversation.scrollHeight;
+      }
+      renderPatientConversation();
+      patientSendBtn.addEventListener("click", () => {
+        const text = (patientMessageInput.value || "").trim();
+        if (!text) return;
+        const store = getMessagesStore();
+        store["patient.self"] = store["patient.self"] || [];
+        store["patient.self"].push({ from: "patient", text, at: Date.now() });
+        setMessagesStore(store);
+        patientMessageInput.value = "";
+        renderPatientConversation();
+      });
+    </script>
+  </body>
+</html>

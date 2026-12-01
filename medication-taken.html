@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Medication Tracking</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body { 
+            margin: 0; 
+            background: linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e,#0f3460,#533483); 
+            color: #e0e0e0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 18px; 
+        }
+        .brand i { 
+            color: #00ffff; 
+            text-shadow: 0 0 14px #00ffff; 
+        }
+        h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            color: #00ffff; 
+            text-shadow: 0 0 10px #00ffff; 
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+        }
+        .medication-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .medication-icon {
+            font-size: 4rem;
+            color: #00ff88;
+            margin-bottom: 20px;
+        }
+        .medication-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .medication-details {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        .medication-time {
+            color: #999;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: rgba(20,20,35,0.9);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,255,255,0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px 0;
+        }
+        .card h3 {
+            margin: 0 0 15px 0;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.5);
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        .btn {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(0,255,255,0.3);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            margin: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { 
+            box-shadow: 0 0 26px rgba(0,255,255,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-success {
+            background: linear-gradient(45deg,#00ff88,#00cc66);
+            box-shadow: 0 0 18px rgba(0,255,136,0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 0 26px rgba(0,255,136,0.5);
+        }
+        .btn-secondary { 
+            background: linear-gradient(45deg,#ff0066,#ff6600); 
+            box-shadow: 0 0 18px rgba(255,0,102,0.3); 
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 0 26px rgba(255,0,102,0.5);
+        }
+        .success-message {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .medication-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: background 0.3s ease;
+        }
+        .history-item:hover {
+            background: rgba(0,255,255,0.1);
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-time {
+            color: #b8b8b8;
+            font-size: 0.9rem;
+        }
+        .history-status {
+            font-weight: bold;
+            color: #00ff88;
+        }
+        .history-status.missed {
+            color: #ff4444;
+        }
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="container">
+        <a href="health-alerts.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Alerts
+        </a>
+
+        <div class="brand">
+            <i class="fas fa-pills"></i>
+            <h1>Medication Tracking</h1>
+        </div>
+
+        <div class="medication-card">
+            <div class="medication-icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <div class="medication-name">Metformin 500mg</div>
+            <div class="medication-details">Take with breakfast</div>
+            <div class="medication-time">Due: <span id="dueTime">30 minutes ago</span></div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Medication Marked as Taken!</h3>
+            <p>Great job staying on track with your health!</p>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-check-circle"></i> Mark Medication as Taken</h3>
+            <form id="medicationForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="takenTime">Time Taken:</label>
+                        <input type="datetime-local" id="takenTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dosage">Dosage Taken:</label>
+                        <select id="dosage" required>
+                            <option value="">Select dosage</option>
+                            <option value="250mg">250mg</option>
+                            <option value="500mg" selected>500mg</option>
+                            <option value="750mg">750mg</option>
+                            <option value="1000mg">1000mg</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes (optional):</label>
+                    <textarea id="notes" rows="3" placeholder="Any side effects, symptoms, or notes..."></textarea>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="withFood" checked>
+                    <label for="withFood">Taken with food</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="sideEffects">
+                    <label for="sideEffects">Experienced side effects</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="reminder">
+                    <label for="reminder">Set reminder for next dose</label>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Mark as Taken
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="markAsMissed()">
+                        <i class="fas fa-times"></i> Mark as Missed
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-history"></i> Recent Medication History</h3>
+            <div class="medication-history" id="medicationHistory">
+                <!-- History items will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i> Adherence Statistics</h3>
+            <div class="form-row">
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; color: #00ff88; font-weight: bold;" id="adherenceRate">95%</div>
+                    <div style="color: #b8b8b8;">This Week</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; color: #00ffff; font-weight: bold;" id="streakCount">7</div>
+                    <div style="color: #b8b8b8;">Day Streak</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="health-alerts.html" class="btn">Back to Alerts</a>
+            <a href="medico.html" class="btn btn-secondary">Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Set default time to current time
+        document.getElementById('takenTime').value = new Date().toISOString().slice(0, 16);
+
+        // Update due time countdown
+        function updateDueTime() {
+            const dueTimeElement = document.getElementById('dueTime');
+            const now = new Date();
+            const dueTime = new Date(now.getTime() - 30 * 60 * 1000); // 30 minutes ago
+            const timeDiff = now - dueTime;
+            
+            if (timeDiff < 0) {
+                const minutes = Math.floor(-timeDiff / 60000);
+                dueTimeElement.textContent = `Due in ${minutes} minutes`;
+                dueTimeElement.style.color = '#ffaa00';
+            } else {
+                const minutes = Math.floor(timeDiff / 60000);
+                if (minutes < 60) {
+                    dueTimeElement.textContent = `${minutes} minutes ago`;
+                } else {
+                    const hours = Math.floor(minutes / 60);
+                    dueTimeElement.textContent = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                }
+                dueTimeElement.style.color = '#ff4444';
+            }
+        }
+
+        // Update every minute
+        setInterval(updateDueTime, 60000);
+        updateDueTime();
+
+        // Handle form submission
+        document.getElementById('medicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const takenTime = document.getElementById('takenTime').value;
+            const dosage = document.getElementById('dosage').value;
+            const notes = document.getElementById('notes').value;
+            const withFood = document.getElementById('withFood').checked;
+            const sideEffects = document.getElementById('sideEffects').checked;
+            const reminder = document.getElementById('reminder').checked;
+
+            // Save to localStorage
+            const medicationLog = JSON.parse(localStorage.getItem('medicationLog') || '[]');
+            const newEntry = {
+                id: Date.now(),
+                medication: 'Metformin 500mg',
+                takenTime: takenTime,
+                dosage: dosage,
+                notes: notes,
+                withFood: withFood,
+                sideEffects: sideEffects,
+                reminder: reminder,
+                timestamp: new Date().toISOString()
+            };
+            
+            medicationLog.unshift(newEntry);
+            localStorage.setItem('medicationLog', JSON.stringify(newEntry));
+
+            // Show success message
+            document.getElementById('successMessage').classList.add('show');
+            
+            // Update history
+            updateMedicationHistory();
+            
+            // Reset form
+            this.reset();
+            document.getElementById('takenTime').value = new Date().toISOString().slice(0, 16);
+            document.getElementById('dosage').value = '500mg';
+            document.getElementById('withFood').checked = true;
+
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 5000);
+        });
+
+        // Mark as missed
+        function markAsMissed() {
+            if (confirm('Are you sure you want to mark this medication as missed?')) {
+                const medicationLog = JSON.parse(localStorage.getItem('medicationLog') || '[]');
+                const missedEntry = {
+                    id: Date.now(),
+                    medication: 'Metformin 500mg',
+                    status: 'missed',
+                    timestamp: new Date().toISOString()
+                };
+                
+                medicationLog.unshift(missedEntry);
+                localStorage.setItem('medicationLog', JSON.stringify(missedEntry));
+                
+                updateMedicationHistory();
+                alert('Medication marked as missed. Please take it as soon as possible.');
+            }
+        }
+
+        // Update medication history
+        function updateMedicationHistory() {
+            const historyContainer = document.getElementById('medicationHistory');
+            const medicationLog = JSON.parse(localStorage.getItem('medicationLog') || '[]');
+            
+            if (medicationLog.length === 0) {
+                historyContainer.innerHTML = '<p style="text-align: center; color: #b8b8b8;">No medication history yet.</p>';
+                return;
+            }
+
+            const historyHTML = medicationLog.slice(0, 10).map(entry => {
+                const date = new Date(entry.takenTime || entry.timestamp);
+                const timeStr = date.toLocaleString();
+                const status = entry.status === 'missed' ? 'missed' : 'taken';
+                const statusText = entry.status === 'missed' ? 'Missed' : 'Taken';
+                
+                return `
+                    <div class="history-item">
+                        <span class="history-time">${timeStr}</span>
+                        <span class="history-status ${status}">${statusText}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            historyContainer.innerHTML = historyHTML;
+        }
+
+        // Initialize
+        updateMedicationHistory();
+    </script>
+</body>
+</html>

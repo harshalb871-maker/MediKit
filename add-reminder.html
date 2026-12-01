@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HealthLock - Add Reminder</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body { 
+            margin: 0; 
+            background: linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e,#0f3460,#533483); 
+            color: #e0e0e0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding: 20px; 
+        }
+        .brand { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 18px; 
+        }
+        .brand i { 
+            color: #00ffff; 
+            text-shadow: 0 0 14px #00ffff; 
+        }
+        h1 { 
+            margin: 0; 
+            font-size: 1.6rem; 
+            color: #00ffff; 
+            text-shadow: 0 0 10px #00ffff; 
+        }
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+        }
+        .card {
+            background: rgba(20,20,35,0.9);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0,255,255,0.3), inset 0 0 30px rgba(0,255,255,0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px 0;
+        }
+        .card h3 {
+            margin: 0 0 20px 0;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+            justify-content: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.5);
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        .btn {
+            background: linear-gradient(45deg,#00ffff,#0080ff);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(0,255,255,0.3);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            margin: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn:hover { 
+            box-shadow: 0 0 26px rgba(0,255,255,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-secondary { 
+            background: linear-gradient(45deg,#ff0066,#ff6600); 
+            box-shadow: 0 0 18px rgba(255,0,102,0.3); 
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 0 26px rgba(255,0,102,0.5);
+        }
+        .success-message {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+        }
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reminder-preview {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .reminder-preview h4 {
+            color: #00ffff;
+            margin: 0 0 15px 0;
+            text-align: center;
+        }
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+        .preview-label {
+            color: #b8b8b8;
+            font-weight: bold;
+        }
+        .preview-value {
+            color: #e0e0e0;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+        }
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .reminder-type-icon {
+            font-size: 2rem;
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+    <div class="container">
+        <a href="health-alerts.html" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Alerts
+        </a>
+
+        <div class="brand">
+            <i class="fas fa-plus"></i>
+            <h1>Add New Reminder</h1>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Reminder Created Successfully!</h3>
+            <p>Your new reminder has been added to your health alerts.</p>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-bell"></i> Create New Health Reminder</h3>
+            <form id="reminderForm">
+                <div class="form-group">
+                    <label for="reminderType">Reminder Type:</label>
+                    <select id="reminderType" required onchange="updateReminderIcon()">
+                        <option value="">Select reminder type</option>
+                        <option value="medication">Medication Reminder</option>
+                        <option value="appointment">Doctor Appointment</option>
+                        <option value="test">Medical Test</option>
+                        <option value="exercise">Exercise Reminder</option>
+                        <option value="diet">Diet Reminder</option>
+                        <option value="checkup">Health Checkup</option>
+                        <option value="custom">Custom Reminder</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminderTitle">Reminder Title:</label>
+                    <input type="text" id="reminderTitle" required placeholder="e.g., Take Metformin, Blood Test, etc.">
+                </div>
+
+                <div class="form-group">
+                    <label for="reminderDescription">Description:</label>
+                    <textarea id="reminderDescription" rows="3" placeholder="Additional details about this reminder..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reminderDate">Date:</label>
+                        <input type="date" id="reminderDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reminderTime">Time:</label>
+                        <input type="time" id="reminderTime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminderFrequency">Frequency:</label>
+                    <select id="reminderFrequency" required>
+                        <option value="once">Once</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="reminderPriority">Priority Level:</label>
+                    <select id="reminderPriority" required>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="reminderNotification" checked>
+                    <label for="reminderNotification">Send push notification</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="reminderEmail">
+                    <label for="reminderEmail">Send email reminder</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="reminderSMS">
+                    <label for="reminderSMS">Send SMS reminder</label>
+                </div>
+
+                <div class="reminder-preview" id="reminderPreview" style="display: none;">
+                    <h4><i class="fas fa-eye"></i> Reminder Preview</h4>
+                    <div id="previewContent">
+                        <!-- Preview content will be generated here -->
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn">
+                        <i class="fas fa-save"></i> Create Reminder
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-undo"></i> Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="health-alerts.html" class="btn">Back to Alerts</a>
+            <a href="medico.html" class="btn btn-secondary">Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('reminderDate').value = tomorrow.toISOString().split('T')[0];
+
+        // Set default time to current time
+        const now = new Date();
+        document.getElementById('reminderTime').value = now.toTimeString().slice(0, 5);
+
+        // Update reminder icon based on type
+        function updateReminderIcon() {
+            const type = document.getElementById('reminderType').value;
+            const iconMap = {
+                'medication': 'fas fa-pills',
+                'appointment': 'fas fa-calendar-check',
+                'test': 'fas fa-flask',
+                'exercise': 'fas fa-dumbbell',
+                'diet': 'fas fa-apple-alt',
+                'checkup': 'fas fa-stethoscope',
+                'custom': 'fas fa-bell'
+            };
+            
+            if (type && iconMap[type]) {
+                document.querySelector('.brand i').className = iconMap[type];
+            }
+        }
+
+        // Update preview as user types
+        function updatePreview() {
+            const title = document.getElementById('reminderTitle').value;
+            const description = document.getElementById('reminderDescription').value;
+            const date = document.getElementById('reminderDate').value;
+            const time = document.getElementById('reminderTime').value;
+            const frequency = document.getElementById('reminderFrequency').value;
+            const priority = document.getElementById('reminderPriority').value;
+            
+            if (title && date && time) {
+                const preview = document.getElementById('reminderPreview');
+                const content = document.getElementById('previewContent');
+                
+                content.innerHTML = `
+                    <div class="preview-item">
+                        <span class="preview-label">Title:</span>
+                        <span class="preview-value">${title}</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Date & Time:</span>
+                        <span class="preview-value">${date} at ${time}</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Frequency:</span>
+                        <span class="preview-value">${frequency.charAt(0).toUpperCase() + frequency.slice(1)}</span>
+                    </div>
+                    <div class="preview-item">
+                        <span class="preview-label">Priority:</span>
+                        <span class="preview-value">${priority.charAt(0).toUpperCase() + priority.slice(1)}</span>
+                    </div>
+                    ${description ? `<div class="preview-item">
+                        <span class="preview-label">Description:</span>
+                        <span class="preview-value">${description}</span>
+                    </div>` : ''}
+                `;
+                
+                preview.style.display = 'block';
+            } else {
+                document.getElementById('reminderPreview').style.display = 'none';
+            }
+        }
+
+        // Add event listeners for real-time preview
+        document.getElementById('reminderTitle').addEventListener('input', updatePreview);
+        document.getElementById('reminderDescription').addEventListener('input', updatePreview);
+        document.getElementById('reminderDate').addEventListener('change', updatePreview);
+        document.getElementById('reminderTime').addEventListener('change', updatePreview);
+        document.getElementById('reminderFrequency').addEventListener('change', updatePreview);
+        document.getElementById('reminderPriority').addEventListener('change', updatePreview);
+
+        // Handle form submission
+        document.getElementById('reminderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const reminderData = {
+                id: Date.now(),
+                type: document.getElementById('reminderType').value,
+                title: document.getElementById('reminderTitle').value,
+                description: document.getElementById('reminderDescription').value,
+                date: document.getElementById('reminderDate').value,
+                time: document.getElementById('reminderTime').value,
+                frequency: document.getElementById('reminderFrequency').value,
+                priority: document.getElementById('reminderPriority').value,
+                notifications: {
+                    push: document.getElementById('reminderNotification').checked,
+                    email: document.getElementById('reminderEmail').checked,
+                    sms: document.getElementById('reminderSMS').checked
+                },
+                createdAt: new Date().toISOString(),
+                status: 'active'
+            };
+            
+            // Save to localStorage
+            const reminders = JSON.parse(localStorage.getItem('healthReminders') || '[]');
+            reminders.push(reminderData);
+            localStorage.setItem('healthReminders', JSON.stringify(reminders));
+            
+            // Show success message
+            document.getElementById('successMessage').classList.add('show');
+            
+            // Reset form
+            resetForm();
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 5000);
+        });
+
+        function resetForm() {
+            document.getElementById('reminderForm').reset();
+            document.getElementById('reminderDate').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('reminderTime').value = now.toTimeString().slice(0, 5);
+            document.getElementById('reminderPriority').value = 'medium';
+            document.getElementById('reminderNotification').checked = true;
+            document.getElementById('reminderEmail').checked = false;
+            document.getElementById('reminderSMS').checked = false;
+            document.getElementById('reminderPreview').style.display = 'none';
+            document.querySelector('.brand i').className = 'fas fa-plus';
+        }
+    </script>
+</body>
+</html>
